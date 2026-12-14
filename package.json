@@ -1,0 +1,23 @@
+{
+  "name": "job-tracker-personal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A lightweight, Linear-inspired personal job application tracker on Cloudflare Workers + D1.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "db:create": "wrangler d1 create job-tracker-db",
+    "db:apply:local": "wrangler d1 migrations apply job-tracker-db --local",
+    "db:apply:remote": "wrangler d1 migrations apply job-tracker-db --remote"
+  },
+  "dependencies": {
+    "hono": "^4.6.14"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241202.0",
+    "typescript": "^5.6.3",
+    "wrangler": "^3.99.0"
+  }
+}

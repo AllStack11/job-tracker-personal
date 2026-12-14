@@ -1,0 +1,44 @@
+# Conventions
+
+## Backend (`src/index.ts`)
+
+- TypeScript `strict` mode; single Hono app; no classes, no DI.
+- Validate input at the boundary, return `c.json({ error }, 400)` on failure.
+- Reuse the `STATUSES` const for status validation; add new statuses there **and**
+  in `public/app.js` (colors) in the same change.
+- Set `created_at` / `updated_at` as `new Date().toISOString()` in JS.
+- Keep routes thin; logic can live in helper functions but keep it proportional to
+  the tiny scope of this app.
+
+## Frontend (`public/`)
+
+- Vanilla JS only. No modules, no framework, no bundler.
+- `const $ = (sel) => document.querySelector(sel)` is the DOM accessor.
+- Icons are `const` template strings (`CHEVRON`, `EDIT_ICON`, `TRASH_ICON`,
+  `LINK_ICON`) inlined into templates.
+- **Always** escape user data: `escapeHtml()` for company/role/notes/link.
+- `api(path, opts)` returns `{ ok, status, data }`; check `.ok` and read
+  `data.error` for messages.
+- Rendering: `renderAll()` → `renderStats()` + `renderFilters()` + `renderList()`.
+  `renderStats` animates counters; `renderFilters`/`renderList` are also called
+  alone for filter/search changes.
+- User feedback via `toast(message, type)` where type is `info` | `success` |
+  `error`.
+
+## CSS (`public/styles.css`)
+
+- All theming via `:root` custom properties (colors, radius, shadows, `--ease`).
+- Status/company colors are passed as inline `--c` / `--av` custom properties;
+  derive shades with `color-mix(in srgb, var(--c) 14%, transparent)`.
+- Motion uses `cubic-bezier(0.22, 1, 0.36, 1)` (`--ease`).
+- Entrance animations use keyframes + `animation-fill-mode: both`; hover effects
+  use `transition`.
+- Modal open/close is transition-driven via the `.open` class (not keyframes).
+- Keep a `@media (prefers-reduced-motion: reduce)` block for all new motion.
+
+## General
+
+- Naming: camelCase in JS/TS, kebab-case in CSS/HTML, `snake_case` in SQL.
+- No secrets in `wrangler.jsonc`; `database_id` stays a placeholder.
+- Validate locally before handing off: `npm run typecheck`, `node --check public/app.js`,
+  `npm run db:apply:local`.

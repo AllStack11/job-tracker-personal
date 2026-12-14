@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "job-tracker-personal",
+  "main": "src/index.ts",
+  "compatibility_date": "2024-12-14",
+
+  // Static frontend (index.html / styles.css / app.js) is served automatically.
+  // The Worker only handles /api/* routes.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "job-tracker-db",
+      // Run `npm run db:create` once and paste the returned database_id here.
+      "database_id": "REPLACE_WITH_YOUR_DATABASE_ID"
+    }
+  ]
+}
