@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A lightweight, Linear-inspired personal job application tracker on Cloudflare Workers + D1.",
+  "description": "A lightweight, Linear-inspired personal job application tracker on Cloudflare Workers + D1. Job Application Tracker Pro Premium Plus — it's only slightly better than a spreadsheet.",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

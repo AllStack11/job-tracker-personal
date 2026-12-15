@@ -1,6 +1,6 @@
 # Job Tracker — Personal
 
-A lightweight, Linear-inspired job application tracker. Track companies, roles, status, and dates with a polished, animated dark UI.
+A lightweight, Linear-inspired job application tracker. **Job Application Tracker Pro Premium Plus** — it's only slightly better than a spreadsheet. Track companies, roles, status, and dates with a vivid, animated dark UI.
 
 - **Frontend**: vanilla HTML/CSS/JS (no framework) served as static assets
 - **Backend**: [Hono](https://hono.dev) on Cloudflare Workers
@@ -14,7 +14,7 @@ A lightweight, Linear-inspired job application tracker. Track companies, roles, 
 - Live summary stats (total, interviewing, offers, response rate) with animated counters
 - Keyboard shortcuts: `/` to search, `N` for new application, `Esc` to dismiss
 - Password-protected with a simple single-password login (signed, HTTP-only session cookie)
-- Linear-inspired dark UI with staggered card entrances, status color transitions, modal/popover/toast animations
+- Colorful Linear-inspired dark UI with animated aurora, an animated pipeline hero, Lucide-style icons, staggered card entrances, status color transitions, modal/popover/toast animations
 
 ## Local development
 

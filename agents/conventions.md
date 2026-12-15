@@ -14,8 +14,10 @@
 
 - Vanilla JS only. No modules, no framework, no bundler.
 - `const $ = (sel) => document.querySelector(sel)` is the DOM accessor.
-- Icons are `const` template strings (`CHEVRON`, `EDIT_ICON`, `TRASH_ICON`,
-  `LINK_ICON`) inlined into templates.
+- Icons are Lucide-style 24×24 SVG path templates in `ICON_PATHS`, rendered via
+  `icon(name, size, className)`; shared icon constants (`CHEVRON`, `EDIT_ICON`,
+  `TRASH_ICON`, `LINK_ICON`) sit next to the list renderer. Static HTML icons
+  are inlined SVGs using the same stroke style (1.8, round caps).
 - **Always** escape user data: `escapeHtml()` for company/role/notes/link.
 - `api(path, opts)` returns `{ ok, status, data }`; check `.ok` and read
   `data.error` for messages.
