@@ -8,7 +8,7 @@
 | `company`     | TEXT   | required                                |
 | `role`        | TEXT   | required                                |
 | `status`      | TEXT   | one of the statuses below (default `Applied`) |
-| `applied_date`| TEXT   | `YYYY-MM-DD`, required                  |
+| `applied_date`| TEXT   | `YYYY-MM-DD` (real calendar date), required |
 | `link`        | TEXT   | optional URL to the job posting         |
 | `notes`       | TEXT   | optional                                |
 | `created_at`  | TEXT   | ISO timestamp, set in JS                |
@@ -57,6 +57,13 @@ Only provided keys are updated. `→ 200 { "application": { ... } }` · `404` / 
 
 ### `DELETE /api/applications/:id`
 `→ 200 { "ok": true }` · `404 { "error": "Application not found" }`
+
+Validation notes (create and update):
+- All string fields are trimmed on write (`company`, `role`, `applied_date`,
+  `link`, `notes`).
+- `applied_date` must be a real calendar date in `YYYY-MM-DD` form; anything
+  else returns `400 { "error": "Applied date must be YYYY-MM-DD" }`.
+- `status` must match one of the five statuses exactly (case-sensitive).
 
 ## Migrations
 

@@ -31,7 +31,8 @@ A lightweight, personal job-application tracker deployed to Cloudflare Workers.
 
 ```bash
 npm run dev          # local dev → http://localhost:8787
-npm run typecheck    # tsc --noEmit
+npm run typecheck    # tsc --noEmit (src + tests)
+npm test             # vitest: API tests in workerd, frontend tests in happy-dom
 npm run db:apply:local   # apply new migrations to the local D1
 ```
 

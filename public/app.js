@@ -103,7 +103,9 @@ function formatDate(iso) {
 function daysAgo(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   const then = new Date(y, m - 1, d);
-  const diff = Math.round((Date.now() - then.getTime()) / 86400000);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = Math.round((today.getTime() - then.getTime()) / 86400000);
   if (diff === 0) return 'today';
   if (diff === 1) return '1d ago';
   if (diff < 0) return 'upcoming';
@@ -303,8 +305,10 @@ function cardHTML(a, i) {
   const statusIcon = STATUS_BY_ID[a.status]?.icon || 'bookmark';
   const initial = (a.company.trim()[0] || '?').toUpperCase();
   const avatar = companyColor(a.company);
+  const id = escapeHtml(a.id);
+  const status = escapeHtml(a.status);
   return `
-    <article class="card ${a.id === lastChangedId ? 'flash' : ''}" data-id="${a.id}" style="--c:${color}; animation-delay:${Math.min(i, 12) * 30}ms">
+    <article class="card ${a.id === lastChangedId ? 'flash' : ''}" data-id="${id}" style="--c:${color}; animation-delay:${Math.min(i, 12) * 30}ms">
       <div class="avatar" style="--av:${avatar}">${initial}</div>
       <div class="card-body">
         <div class="card-row">
@@ -312,8 +316,8 @@ function cardHTML(a, i) {
             <h3 class="card-company">${escapeHtml(a.company)}</h3>
             <span class="card-role">${escapeHtml(a.role)}</span>
           </div>
-          <button class="status-pill" data-action="status" data-status="${a.status}" style="--c:${color}" aria-haspopup="menu" aria-expanded="false">
-            ${icon(statusIcon, 13, 'status-icon')}${a.status}${CHEVRON}
+          <button class="status-pill" data-action="status" data-status="${status}" style="--c:${color}" aria-haspopup="menu" aria-expanded="false">
+            ${icon(statusIcon, 13, 'status-icon')}${status}${CHEVRON}
           </button>
         </div>
         ${a.notes ? `<p class="card-notes">${escapeHtml(a.notes)}</p>` : ''}

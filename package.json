@@ -7,7 +7,11 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p test/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:api": "vitest run --project api",
+    "test:frontend": "vitest run --project frontend",
     "db:create": "wrangler d1 create job-tracker-db",
     "db:apply:local": "wrangler d1 migrations apply job-tracker-db --local",
     "db:apply:remote": "wrangler d1 migrations apply job-tracker-db --remote"
@@ -16,8 +20,13 @@
     "hono": "^4.6.14"
   },
   "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.6.16",
     "@cloudflare/workers-types": "^4.20241202.0",
+    "@vitest/runner": "^2.1.9",
+    "@vitest/snapshot": "^2.1.9",
+    "happy-dom": "^21.0.4",
     "typescript": "^5.6.3",
+    "vitest": "^2.1.9",
     "wrangler": "^3.99.0"
   }
 }

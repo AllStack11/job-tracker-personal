@@ -29,6 +29,20 @@ npm run dev
 
 Open http://localhost:8787.
 
+## Testing
+
+```bash
+npm test               # all suites (api + frontend)
+npm run test:api       # Worker + D1 integration tests in the Workers runtime
+npm run test:frontend  # happy-dom DOM tests against public/app.js
+npm run test:watch     # watch mode
+```
+
+- **API tests** (`test/api/`) run the real Worker in Cloudflare's runtime with
+  Miniflare D1; migrations from `migrations/` are applied automatically.
+- **Frontend tests** (`test/frontend/`) load the real markup and `app.js` into
+  happy-dom with a fake in-memory API — no network needed.
+
 ## Deploy to Cloudflare
 
 1. **Create the D1 database** (do this once):
@@ -74,13 +88,17 @@ To change the password later, re-run `npx wrangler secret put APP_PASSWORD`.
 ## Project structure
 
 ```
-├── migrations/0001_init.sql   # D1 schema
+├── migrations/                # D1 migrations (append-only)
 ├── public/                    # Static frontend
 │   ├── index.html
 │   ├── styles.css
 │   ├── app.js
 │   └── favicon.svg
 ├── src/index.ts               # Worker API (Hono)
+├── test/                      # Vitest suites (api/ + frontend/)
+├── vitest.config.ts           # API tests (workers pool + D1)
+├── vitest.frontend.config.ts  # Frontend tests (happy-dom)
+├── vitest.workspace.ts        # Runs both projects
 ├── wrangler.jsonc             # Cloudflare config
 └── package.json
 ```

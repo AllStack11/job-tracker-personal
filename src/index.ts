@@ -23,6 +23,19 @@ const STATUSES = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Rejected'] as co
 const isValidStatus = (s: unknown): s is (typeof STATUSES)[number] =>
   typeof s === 'string' && (STATUSES as readonly string[]).includes(s);
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Accepts only real calendar dates in `YYYY-MM-DD` form (e.g. rejects 2026-02-30). */
+function isValidDate(s: string): boolean {
+  if (!DATE_RE.test(s)) return false;
+  const [year, month, day] = s.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 const app = new Hono<{ Bindings: Bindings }>();
 
 /* ---------- Auth ---------- */
@@ -152,6 +165,7 @@ app.post('/api/applications', requireAuth, async (c) => {
   if (!role) return c.json({ error: 'Role is required' }, 400);
   if (!isValidStatus(status)) return c.json({ error: 'Invalid status' }, 400);
   if (!appliedDate) return c.json({ error: 'Applied date is required' }, 400);
+  if (!isValidDate(appliedDate)) return c.json({ error: 'Applied date must be YYYY-MM-DD' }, 400);
 
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
@@ -199,13 +213,14 @@ app.put('/api/applications/:id', requireAuth, async (c) => {
   const status = body.status !== undefined ? String(body.status) : existing.status;
   const appliedDate =
     body.applied_date !== undefined ? String(body.applied_date).trim() : existing.applied_date;
-  const notes = body.notes !== undefined ? String(body.notes) : existing.notes;
+  const notes = body.notes !== undefined ? String(body.notes).trim() : existing.notes;
   const link = body.link !== undefined ? String(body.link).trim() : existing.link;
 
   if (!company) return c.json({ error: 'Company is required' }, 400);
   if (!role) return c.json({ error: 'Role is required' }, 400);
   if (!isValidStatus(status)) return c.json({ error: 'Invalid status' }, 400);
   if (!appliedDate) return c.json({ error: 'Applied date is required' }, 400);
+  if (!isValidDate(appliedDate)) return c.json({ error: 'Applied date must be YYYY-MM-DD' }, 400);
 
   const now = new Date().toISOString();
 

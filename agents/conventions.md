@@ -38,9 +38,26 @@
 - Modal open/close is transition-driven via the `.open` class (not keyframes).
 - Keep a `@media (prefers-reduced-motion: reduce)` block for all new motion.
 
+## Tests (`test/`)
+
+- Two projects: `test/api/**` (Worker + D1 integration in workerd) and
+  `test/frontend/**` (DOM behaviour against the real `public/app.js`).
+- API tests go through `SELF.fetch` with a cookie from `test/api/helpers.ts`;
+  seed deterministic rows with `seedApplication()` or the HTTP API — never mock
+  D1.
+- Frontend tests must not touch the network: wire `createFakeServer()` to
+  `globalThis.fetch`, query with `q()`/`qa()`, drive events with
+  `click()`/`typeInto()`/`submit()`/`pressKey()`, and wait for async renders
+  with `vi.waitFor()`.
+- Assert escaped output and error paths, not just happy paths.
+- Don't assert on happy-dom's `innerHTML` serialization of attribute values
+  (it doesn't escape `<`); assert on parsed DOM nodes/attributes instead.
+- Every behaviour change or bug fix gets a regression test in the matching
+  suite.
+
 ## General
 
 - Naming: camelCase in JS/TS, kebab-case in CSS/HTML, `snake_case` in SQL.
 - No secrets in `wrangler.jsonc`; `database_id` stays a placeholder.
-- Validate locally before handing off: `npm run typecheck`, `node --check public/app.js`,
-  `npm run db:apply:local`.
+- Validate locally before handing off: `npm run typecheck`, `npm test`,
+  `node --check public/app.js`, `npm run db:apply:local`.

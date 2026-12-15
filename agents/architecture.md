@@ -58,6 +58,20 @@ at personal scale.
 3. Hono validates → INSERT into D1 → returns the new row
 4. `loadApplications()` re-fetches → `renderAll()` re-renders stats/filters/list
 
+## Tests — `test/`
+
+Two Vitest projects run together through `vitest.workspace.ts`:
+
+- `test/api/**` (`vitest.config.ts`) — boots the real Worker via
+  `@cloudflare/vitest-pool-workers` (Miniflare D1 + assets binding from
+  `wrangler.jsonc`). `test/setup.ts` applies `migrations/` with
+  `applyD1Migrations`; requests go through `SELF.fetch`. Helpers in
+  `test/api/helpers.ts` handle login/cookie signing and row seeding.
+- `test/frontend/**` (`vitest.frontend.config.ts`, Node env) — builds a fresh
+  happy-dom `Window` from `public/index.html` (`test/frontend/dom.ts`), stubs
+  `fetch` with the in-memory API (`test/frontend/fake-server.ts`), then imports
+  `public/app.js` and drives the real DOM.
+
 ## Adding a feature
 
 Typical touch points for a new field, for example:
