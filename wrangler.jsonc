@@ -15,8 +15,7 @@
     {
       "binding": "DB",
       "database_name": "job-tracker-db",
-      // Run `npm run db:create` once and paste the returned database_id here.
-      "database_id": "REPLACE_WITH_YOUR_DATABASE_ID"
+      "database_id": "32c4ba91-2e14-41e9-b0c2-5995b3cad275"
     }
   ]
 }

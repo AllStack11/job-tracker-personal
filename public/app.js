@@ -41,6 +41,12 @@ const modalClose = $('#modal-close');
 const modalCancel = $('#modal-cancel');
 const popover = $('#popover');
 const toasts = $('#toasts');
+const appShell = $('.app');
+const loginScreen = $('#login');
+const loginForm = $('#login-form');
+const loginPassword = $('#login-password');
+const loginError = $('#login-error');
+const logoutBtn = $('#logout-btn');
 
 /* ---------- Helpers ---------- */
 async function api(path, opts = {}) {
@@ -50,6 +56,9 @@ async function api(path, opts = {}) {
   });
   let data = null;
   try { data = await res.json(); } catch { /* no body */ }
+  if (res.status === 401 && path !== '/api/login') {
+    showLogin();
+  }
   return { ok: res.ok, status: res.status, data };
 }
 
@@ -96,6 +105,57 @@ function toast(message, type = 'info') {
     setTimeout(() => el.remove(), 300);
   }, 2600);
 }
+
+/* ---------- Auth ---------- */
+function showLogin() {
+  appShell.hidden = true;
+  loginScreen.hidden = false;
+  loginPassword.focus();
+}
+
+function showApp() {
+  appShell.hidden = false;
+  loginScreen.hidden = true;
+}
+
+async function checkSession() {
+  const res = await api('/api/session');
+  return res.ok && res.data?.authenticated === true;
+}
+
+async function boot() {
+  const authed = await checkSession();
+  if (authed) {
+    showApp();
+    listEl.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    await loadApplications();
+  } else {
+    showLogin();
+  }
+}
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const password = loginPassword.value;
+  if (!password) return;
+  loginError.hidden = true;
+  const res = await api('/api/login', { method: 'POST', body: JSON.stringify({ password }) });
+  if (res.ok) {
+    loginPassword.value = '';
+    showApp();
+    listEl.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    await loadApplications();
+  } else {
+    loginError.textContent = res.data?.error || 'Login failed';
+    loginError.hidden = false;
+  }
+});
+
+logoutBtn.addEventListener('click', async () => {
+  await api('/api/logout', { method: 'POST' });
+  applications = [];
+  showLogin();
+});
 
 /* ---------- Data ---------- */
 async function loadApplications() {
@@ -408,15 +468,14 @@ modalForm.addEventListener('submit', async (e) => {
 document.addEventListener('keydown', (e) => {
   const tag = document.activeElement?.tagName;
   const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-  if (e.key === '/' && !typing) { e.preventDefault(); searchEl.focus(); }
-  else if ((e.key === 'n' || e.key === 'N') && !typing && modal.hidden) { e.preventDefault(); openModal(); }
+  if (e.key === '/' && !typing && !appShell.hidden) { e.preventDefault(); searchEl.focus(); }
+  else if ((e.key === 'n' || e.key === 'N') && !typing && !appShell.hidden && modal.hidden) { e.preventDefault(); openModal(); }
   else if (e.key === 'Escape') { closePopover(); if (!modal.hidden) closeModal(); }
 });
 
 /* ---------- Init ---------- */
 function init() {
-  listEl.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-  loadApplications();
+  boot();
 }
 
 init();

@@ -33,6 +33,8 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 html { color-scheme: dark; }
 
 body {
@@ -454,6 +456,92 @@ body::before {
 }
 .empty h3 { margin: 0; font-size: 16px; font-weight: 600; }
 .empty p { margin: 6px 0 20px; color: var(--text-secondary); font-size: 13.5px; }
+
+/* ---------- Login ---------- */
+.topbar-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.16s var(--ease);
+}
+.topbar-icon:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
+.topbar-icon.danger:hover { color: var(--red); background: rgba(242, 85, 94, 0.1); border-color: rgba(242, 85, 94, 0.3); }
+
+.login-screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 10;
+}
+.login-card {
+  width: min(360px, 100%);
+  padding: 32px 28px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.35s var(--ease) both;
+}
+.login-logo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 16px;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #5e6ad2, #7c6cf0);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 6px 18px rgba(94, 106, 210, 0.4);
+}
+.login-card h2 {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.login-card .login-sub {
+  margin: 0 0 22px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.login-card input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.login-card input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.login-card .btn { width: 100%; justify-content: center; }
+.login-error {
+  margin-top: 12px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(242, 85, 94, 0.1);
+  border: 1px solid rgba(242, 85, 94, 0.3);
+  color: var(--red);
+  font-size: 12.5px;
+  animation: fadeUp 0.2s var(--ease) both;
+}
 
 /* ---------- Modal ---------- */
 .modal-backdrop {

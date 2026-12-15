@@ -13,6 +13,7 @@ A lightweight, Linear-inspired job application tracker. Track companies, roles, 
 - Filter by status, search by company/role
 - Live summary stats (total, interviewing, offers, response rate) with animated counters
 - Keyboard shortcuts: `/` to search, `N` for new application, `Esc` to dismiss
+- Password-protected with a simple single-password login (signed, HTTP-only session cookie)
 - Linear-inspired dark UI with staggered card entrances, status color transitions, modal/popover/toast animations
 
 ## Local development
@@ -50,6 +51,26 @@ Open http://localhost:8787.
    npm run deploy
    ```
 
+## Authentication
+
+The app is protected by a single password. Two secrets drive it:
+
+| Secret           | Purpose                        |
+| ---------------- | ------------------------------ |
+| `APP_PASSWORD`   | The password you log in with   |
+| `SESSION_SECRET` | Signs the session cookie (HMAC)|
+
+Set them in production:
+
+```bash
+npx wrangler secret put APP_PASSWORD
+npx wrangler secret put SESSION_SECRET
+```
+
+For local dev, copy `.dev.vars.example` to `.dev.vars` (default password `devpassword`).
+
+To change the password later, re-run `npx wrangler secret put APP_PASSWORD`.
+
 ## Project structure
 
 ```
@@ -66,9 +87,12 @@ Open http://localhost:8787.
 
 ## API
 
-| Method | Path                   | Description               |
-| ------ | ---------------------- | ------------------------- |
-| GET    | `/api/applications`    | List all applications     |
-| POST   | `/api/applications`    | Create an application     |
-| PUT    | `/api/applications/:id`| Update an application     |
-| DELETE | `/api/applications/:id`| Delete an application     |
+| Method | Path                    | Description                         |
+| ------ | ----------------------- | ----------------------------------- |
+| POST   | `/api/login`            | Log in with `{ "password": "…" }`  |
+| POST   | `/api/logout`           | Log out (clears the session cookie) |
+| GET    | `/api/session`          | Check if authenticated              |
+| GET    | `/api/applications`     | List applications (auth required)   |
+| POST   | `/api/applications`     | Create an application (auth)        |
+| PUT    | `/api/applications/:id` | Update an application (auth)        |
+| DELETE | `/api/applications/:id` | Delete an application (auth)        |

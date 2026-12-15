@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="app">
+  <div class="app" hidden>
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
@@ -42,6 +42,11 @@
             </svg>
             <span>New application</span>
             <kbd class="btn-kbd">N</kbd>
+          </button>
+          <button id="logout-btn" class="topbar-icon danger" title="Log out" aria-label="Log out">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+              <path d="M6 3H3.5v10H6M6.5 8h6M10 5l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </button>
         </div>
       </div>
@@ -128,6 +133,27 @@
 
   <!-- Toasts -->
   <div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+  <!-- Login screen -->
+  <div class="login-screen" id="login">
+    <div class="login-card">
+      <div class="login-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+          <path d="M7 11.5v5A2 2 0 0 0 9 18.5h6a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="6" y="7.5" width="12" height="3.5" rx="1.4" fill="currentColor" opacity="0.28"/>
+          <path d="M10.5 11.5v-1a1.5 1.5 0 0 1 1.5-1.5h0a1.5 1.5 0 0 1 1.5 1.5v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M10 14.5l1.4 1.4 2.6-2.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>Welcome back</h2>
+      <p class="login-sub">Enter your password to continue.</p>
+      <form id="login-form" autocomplete="off">
+        <input id="login-password" type="password" placeholder="Password" autocomplete="current-password" />
+        <button class="btn btn-primary" type="submit">Log in</button>
+      </form>
+      <div class="login-error" id="login-error" hidden></div>
+    </div>
+  </div>
 
   <script src="/app.js" defer></script>
 </body>

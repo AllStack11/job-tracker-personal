@@ -18,6 +18,15 @@ npm run db:apply:local   # apply migrations to the local D1
 npm run db:apply:remote  # apply migrations to the remote D1
 ```
 
+## Secrets (auth)
+
+```bash
+npx wrangler secret put APP_PASSWORD    # the login password
+npx wrangler secret put SESSION_SECRET  # signs the session cookie (HMAC)
+```
+
+Local dev reads these from `.dev.vars` (copy `.dev.vars.example`).
+
 ## Deploy
 
 ```bash
@@ -30,8 +39,9 @@ npm run deploy           # wrangler deploy
 check:
 
 1. `npm run dev`
-2. `curl http://127.0.0.1:8787/api/applications` → `{"applications":[]}`
-3. `curl http://127.0.0.1:8787/` → returns the HTML shell
+2. `curl http://127.0.0.1:8787/api/applications` → `401` (auth required)
+3. `curl http://127.0.0.1:8787/` → returns the HTML shell (shows the login screen)
+4. Log in with the `devpassword` from `.dev.vars` to see data.
 
 ## Typical workflow
 
@@ -43,9 +53,8 @@ check:
 
 ## Gotchas
 
-- `wrangler.jsonc` contains `"database_id": "REPLACE_WITH_YOUR_DATABASE_ID"` —
-  `wrangler dev` works without it, but `wrangler deploy` will fail until you run
-  `npm run db:create` and paste the real id.
+- `wrangler.jsonc` contains a real `database_id`. To point at a different DB,
+  run `npm run db:create` and paste the new id.
 - Wrangler is pinned to `^3.x` (currently 3.114.x). A v4 major exists; upgrading
   is optional and out of scope unless asked.
 - The frontend has no cache-busting; a hard refresh may be needed after edits in

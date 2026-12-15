@@ -19,15 +19,20 @@ catch-all that defers any unknown path back to the assets binding.
 A single Hono app (`export default app`). Typed via a `Bindings` type:
 
 ```ts
-type Bindings = { DB: D1Database; ASSETS: Fetcher };
+type Bindings = { DB: D1Database; ASSETS: Fetcher; APP_PASSWORD?: string; SESSION_SECRET?: string };
 ```
 
 Routes (see `data-model.md` for full shapes):
+- `POST /api/login`, `POST /api/logout`, `GET /api/session` — auth (public)
 - `GET /api/applications` — list, ordered by `applied_date` desc then `created_at` desc
 - `POST /api/applications` — create (validates company/role/status/date)
 - `PUT /api/applications/:id` — **partial** update (only provided fields change)
 - `DELETE /api/applications/:id`
 - `app.all('*')` — fallback to `c.env.ASSETS.fetch(c.req.raw)`
+
+The four application routes are guarded by a `requireAuth` middleware that checks a
+signed `jt_session` cookie (HMAC-SHA256 of the expiry timestamp). Secrets come from
+`APP_PASSWORD` / `SESSION_SECRET` (Worker secrets in prod, `.dev.vars` locally).
 
 IDs are `crypto.randomUUID()`. `created_at` / `updated_at` are ISO strings set in
 JavaScript (never relied on DB defaults).

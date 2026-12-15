@@ -1,8 +1,10 @@
-import { Hono } from 'hono';
+import { Hono, type Context, type Next } from 'hono';
 
 type Bindings = {
   DB: D1Database;
   ASSETS: Fetcher;
+  APP_PASSWORD?: string;
+  SESSION_SECRET?: string;
 };
 
 type Application = {
@@ -23,14 +25,115 @@ const isValidStatus = (s: unknown): s is (typeof STATUSES)[number] =>
 
 const app = new Hono<{ Bindings: Bindings }>();
 
-app.get('/api/applications', async (c) => {
+/* ---------- Auth ---------- */
+const SESSION_COOKIE = 'jt_session';
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
+
+function toHex(bytes: Uint8Array): string {
+  let hex = '';
+  for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
+  return hex;
+}
+
+async function hmac(secret: string, message: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
+  return toHex(new Uint8Array(sig));
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let result = 0;
+  for (let i = 0; i < a.length; i++) result |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return result === 0;
+}
+
+function parseCookies(header: string | null | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!header) return out;
+  for (const part of header.split(';')) {
+    const eq = part.indexOf('=');
+    if (eq === -1) continue;
+    const key = part.slice(0, eq).trim();
+    if (key) out[key] = part.slice(eq + 1).trim();
+  }
+  return out;
+}
+
+async function isValidSession(token: string | undefined, env: Bindings): Promise<boolean> {
+  if (!token || !env.SESSION_SECRET) return false;
+  const [expiryStr, sig] = token.split('.');
+  if (!expiryStr || !sig) return false;
+  const expiry = Number(expiryStr);
+  if (!Number.isFinite(expiry) || expiry < Date.now() / 1000) return false;
+  const expected = await hmac(env.SESSION_SECRET, expiryStr);
+  return timingSafeEqual(sig, expected);
+}
+
+function sessionCookie(token: string, secure: boolean, maxAge: number): string {
+  const parts = [`${SESSION_COOKIE}=${token}`, 'HttpOnly', 'Path=/', 'SameSite=Lax'];
+  if (secure) parts.push('Secure');
+  if (maxAge >= 0) parts.push(`Max-Age=${maxAge}`);
+  return parts.join('; ');
+}
+
+function isSecure(c: Context<{ Bindings: Bindings }>): boolean {
+  return new URL(c.req.url).protocol === 'https:';
+}
+
+async function requireAuth(c: Context<{ Bindings: Bindings }>, next: Next) {
+  const token = parseCookies(c.req.header('Cookie'))[SESSION_COOKIE];
+  if (!(await isValidSession(token, c.env))) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  await next();
+}
+
+app.post('/api/login', async (c) => {
+  const password = c.env.APP_PASSWORD;
+  const secret = c.env.SESSION_SECRET;
+  if (!password || !secret) return c.json({ error: 'Login is not configured' }, 500);
+
+  let body: Record<string, unknown>;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'Invalid JSON body' }, 400);
+  }
+
+  const supplied = String(body.password ?? '');
+  if (!timingSafeEqual(supplied, password)) {
+    return c.json({ error: 'Incorrect password' }, 401);
+  }
+
+  const expiry = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
+  const sig = await hmac(secret, String(expiry));
+  return c.json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(`${expiry}.${sig}`, isSecure(c), SESSION_TTL_SECONDS) });
+});
+
+app.post('/api/logout', async (c) => {
+  return c.json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', isSecure(c), 0) });
+});
+
+app.get('/api/session', async (c) => {
+  const token = parseCookies(c.req.header('Cookie'))[SESSION_COOKIE];
+  return c.json({ authenticated: await isValidSession(token, c.env) });
+});
+
+app.get('/api/applications', requireAuth, async (c) => {
   const { results } = await c.env.DB.prepare(
     'SELECT * FROM applications ORDER BY datetime(applied_date) DESC, datetime(created_at) DESC'
   ).all<Application>();
   return c.json({ applications: results ?? [] });
 });
 
-app.post('/api/applications', async (c) => {
+app.post('/api/applications', requireAuth, async (c) => {
   let body: Record<string, unknown>;
   try {
     body = await c.req.json();
@@ -74,7 +177,7 @@ app.post('/api/applications', async (c) => {
   return c.json({ application: record }, 201);
 });
 
-app.put('/api/applications/:id', async (c) => {
+app.put('/api/applications/:id', requireAuth, async (c) => {
   const id = c.req.param('id');
 
   const existing = await c.env.DB.prepare(
@@ -118,7 +221,7 @@ app.put('/api/applications/:id', async (c) => {
   return c.json({ application: updated });
 });
 
-app.delete('/api/applications/:id', async (c) => {
+app.delete('/api/applications/:id', requireAuth, async (c) => {
   const id = c.req.param('id');
   const result = await c.env.DB.prepare('DELETE FROM applications WHERE id = ?').bind(id).run();
   if (!result.meta?.changes) return c.json({ error: 'Application not found' }, 404);

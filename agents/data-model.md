@@ -31,6 +31,18 @@ Defined in `public/app.js` (`STATUSES`) and validated in `src/index.ts`
 
 ## API
 
+The four `/api/applications` routes require a valid session cookie (set by
+`POST /api/login`).
+
+### `POST /api/login`
+Body: `{ "password": "…" }` → `200 { "ok": true }` + `Set-Cookie` · `401 { "error": "Incorrect password" }`
+
+### `POST /api/logout`
+`→ 200 { "ok": true }` + a clearing `Set-Cookie`
+
+### `GET /api/session`
+`→ 200 { "authenticated": true | false }`
+
 ### `GET /api/applications`
 ```json
 { "applications": [ { "id": "...", "company": "...", "role": "...", "status": "Applied", "applied_date": "2026-12-14", "link": "", "notes": "", "created_at": "...", "updated_at": "..." } ] }
