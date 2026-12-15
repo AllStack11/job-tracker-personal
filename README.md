@@ -14,7 +14,7 @@ A lightweight, Linear-inspired job application tracker. **Job Application Tracke
 - Live summary stats (total, interviewing, offers, response rate) with animated counters
 - Keyboard shortcuts: `/` to search, `N` for new application, `Esc` to dismiss
 - Password-protected with a simple single-password login (signed, HTTP-only session cookie)
-- Colorful Linear-inspired dark UI with animated aurora, an animated pipeline hero, Lucide-style icons, staggered card entrances, status color transitions, modal/popover/toast animations
+- Colorful Linear-inspired dark UI with animated aurora, Lucide-style icons, staggered card entrances, status color transitions, modal/popover/toast animations
 
 ## Local development
 
